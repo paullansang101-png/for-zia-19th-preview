@@ -57,6 +57,8 @@ body::before{ /* dotted scrapbook grid */
 }
 body.locked{overflow:hidden}
 body.locked #floating{opacity:.38} /* no filter: blurring animated photos repaints every frame = the glitch */
+body.unlocked #floating{opacity:.14} /* ghost bg once open: full-strength floaters pile over the gallery cards */
+body.unlocked .polaroid{pointer-events:none}
 body.locked #main{visibility:hidden}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 
@@ -171,7 +173,7 @@ body.unlocked #lockGate .card{transform:rotate(-1deg) translateY(-24px) scale(.9
 .signoff{text-align:right !important;color:var(--pink) !important;font-size:1.7rem !important}
 
 /* gallery strip */
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;max-width:900px;margin:44px auto 0;align-items:stretch}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:960px;margin:44px auto 0;align-items:stretch}
 .gallery figure{display:flex;flex-direction:column}
 .gallery figcaption{min-height:1.3em}
 .gallery figure{margin:0;background:#fff;padding:8px 8px 26px;border-radius:6px;box-shadow:0 12px 24px rgba(120,60,85,.2);cursor:zoom-in;transition:transform .25s ease;position:relative}
@@ -181,7 +183,7 @@ body.unlocked #lockGate .card{transform:rotate(-1deg) translateY(-24px) scale(.9
 .gallery figure:nth-child(3)::before{background:rgba(174,231,255,.85);transform:rotate(-2deg)}
 .gallery figure:nth-child(4)::before{background:rgba(255,222,130,.9);transform:rotate(4deg)}
 .gallery figure:hover{transform:rotate(0deg) scale(1.04) !important}
-.gallery img{width:100%;height:190px;object-fit:cover;object-position:50% 22%;border-radius:3px;display:block}
+.gallery img{width:100%;height:210px;object-fit:cover;object-position:50% 22%;border-radius:3px;display:block}
 .gallery figcaption{font-family:"Caveat",cursive;color:var(--ink2);margin-top:4px}
 footer{margin-top:60px;font-family:"Gaegu",cursive;color:var(--ink2)}
 #previewBadge{display:none;background:#6d4356;color:#fff;font-family:"Gaegu",cursive;padding:8px 14px;text-align:center;position:relative;z-index:5}
@@ -200,6 +202,8 @@ body.preview #previewBadge{display:block}
   .p1{top:70px;left:8px}.p4{top:70px;right:8px}.p2{top:auto;bottom:110px;left:8px}.p5{top:auto;bottom:20px;right:8px}
   .p3,.p6{display:none}
   body.locked #floating{opacity:.35}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .gallery img{height:170px}
   .envelope{height:215px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
