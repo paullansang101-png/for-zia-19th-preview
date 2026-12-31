@@ -60,7 +60,7 @@ body.locked #floating{opacity:.38} /* no filter: blurring animated photos repain
 body.unlocked #floating{opacity:.14} /* ghost bg once open: full-strength floaters pile over the gallery cards */
 body.unlocked .polaroid{pointer-events:none}
 body.locked #main{visibility:hidden}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:1} /* behind #main (z2): pieces slip behind the envelope/card instead of raining through it */
 
 /* ---------- floating polaroid photos ---------- */
 #floating{position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity 1.2s ease}
@@ -414,9 +414,10 @@ let parts=[];
 const COLORS=["#ff6b9d","#ffb3c9","#a8e6cf","#d5c6ff","#ffd95e","#aee7ff"];
 function burstConfetti(n=120){
   for(let i=0;i<n;i++) parts.push({
-    x:innerWidth/2+(Math.random()-.5)*220, y:innerHeight*0.35,
-    vx:(Math.random()-.5)*5, vy:-Math.random()*6-2,
-    s:6+Math.random()*8, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.1,
+    x:innerWidth/2+(Math.random()-.5)*180, y:innerHeight*0.35,
+    vx:(Math.random()-.5)*3.2, vy:-Math.random()*3.5-1.5,
+    maxFall:1.6+Math.random()*1.6, age:0, phase:Math.random()*6.28, sway:.35+Math.random()*.7,
+    s:6+Math.random()*8, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.06,
     c:COLORS[i%COLORS.length], heart:Math.random()<.45, life:1
   });
   requestAnimationFrame(frame);
@@ -425,8 +426,12 @@ function frame(){
   ctx.clearRect(0,0,cv.width,cv.height);
   parts=parts.filter(p=>p.life>0 && p.y<cv.height+30);
   for(const p of parts){
-    p.x+=p.vx; p.y+=p.vy; p.vy+=.1; p.vx*=.985; p.r+=p.vr; p.life-=.002;
-    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.globalAlpha=Math.max(p.life,0); ctx.fillStyle=p.c;
+    p.age++;
+    p.vy=Math.min(p.vy+.04, p.maxFall); /* gentle gravity, capped fall speed = smooth float, no accelerating streaks */
+    p.vx*=.985; p.vr*=.995;
+    p.x+=p.vx+Math.sin(p.age*.06+p.phase)*p.sway; /* soft flutter sway */
+    p.y+=p.vy; p.r+=p.vr; p.life-=.0013;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5)); ctx.fillStyle=p.c;
     if(p.heart){ ctx.font=p.s*2+"px serif"; ctx.fillText("♥",-p.s,-p.s*.6); }
     else ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);
     ctx.restore();
