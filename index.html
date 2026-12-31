@@ -425,12 +425,19 @@ function burstConfetti(n=120){
 function frame(){
   ctx.clearRect(0,0,cv.width,cv.height);
   parts=parts.filter(p=>p.life>0 && p.y<cv.height+30);
+  /* hard exclusion zones: never paint a piece inside the envelope or letter box */
+  const zones=[];
+  const envEl=document.querySelector(".envelope");
+  if(envEl) zones.push(envEl.getBoundingClientRect());
+  const lcEl=document.getElementById("letterCard");
+  if(lcEl && lcEl.classList.contains("show")) zones.push(lcEl.getBoundingClientRect());
   for(const p of parts){
     p.age++;
     p.vy=Math.min(p.vy+.04, p.maxFall); /* gentle gravity, capped fall speed = smooth float, no accelerating streaks */
     p.vx*=.985; p.vr*=.995;
     p.x+=p.vx+Math.sin(p.age*.06+p.phase)*p.sway; /* soft flutter sway */
     p.y+=p.vy; p.r+=p.vr; p.life-=.0013;
+    if(zones.some(r=>p.x>r.left-8 && p.x<r.right+8 && p.y>r.top-8 && p.y<r.bottom+8)) continue;
     ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5)); ctx.fillStyle=p.c;
     if(p.heart){ ctx.font=p.s*2+"px serif"; ctx.fillText("♥",-p.s,-p.s*.6); }
     else ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);
