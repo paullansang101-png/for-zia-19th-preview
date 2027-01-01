@@ -185,6 +185,43 @@ body.unlocked #lockGate .card{transform:rotate(-1deg) translateY(-24px) scale(.9
 .gallery figure:hover{transform:rotate(0deg) scale(1.04) !important}
 .gallery img{width:100%;height:210px;object-fit:cover;object-position:50% 22%;border-radius:3px;display:block}
 .gallery figcaption{font-family:"Caveat",cursive;color:var(--ink2);margin-top:4px}
+/* 19 reasons flip cards */
+.reasons{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:920px;margin:36px auto 0}
+.reason-card{width:158px;height:158px;perspective:700px;background:none;border:0;cursor:pointer;font-family:inherit;padding:0}
+.rc-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.3,1);transform-style:preserve-3d}
+.reason-card.flipped .rc-inner{transform:rotateY(180deg)}
+.rc-face{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--shadow);padding:10px}
+.rc-front{background:linear-gradient(145deg,#ffd3e2,#ff9ebb);color:#fff;border:2px dashed #fff}
+.rc-front .num{font-family:"Caveat",cursive;font-size:2.6rem;line-height:1;text-shadow:0 2px 0 rgba(190,80,120,.35)}
+.reason-card:nth-child(5n+2) .rc-front{background:linear-gradient(145deg,#b8f1da,#7fe0bd)}
+.reason-card:nth-child(5n+3) .rc-front{background:linear-gradient(145deg,#ddd0ff,#bda6ff)}
+.reason-card:nth-child(5n+4) .rc-front{background:linear-gradient(145deg,#ffe3c2,#ffc48f)}
+.reason-card:nth-child(5n) .rc-front{background:linear-gradient(145deg,#c2e9ff,#93d3ff)}
+.rc-back{background:var(--paper);transform:rotateY(180deg);color:var(--ink);font-family:"Gaegu",cursive;font-size:.98rem;line-height:1.25;border:2px solid #ffe1ec}
+
+/* blow-out cake */
+.cake-stage{margin-top:48px}
+.cake-hint{font-family:"Gaegu",cursive;color:var(--ink2);font-size:1.1rem;margin:6px 0 0}
+.cake{position:relative;width:min(340px,86vw);margin:10px auto 0;cursor:pointer}
+.candles{position:relative;z-index:3;width:58%;margin:0 auto;display:flex;justify-content:space-around;align-items:flex-end;height:78px}
+.candle{background:none;border:0;cursor:pointer;padding:0;width:38px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;font-family:inherit}
+.candle .flame{width:16px;height:25px;background:radial-gradient(circle at 50% 78%,#fff6c9,#ffb347 58%,#ff8c42);border-radius:0 50% 50% 50%;transform:rotate(-45deg);transform-origin:50% 90%;box-shadow:0 0 14px 4px rgba(255,180,80,.65);animation:flick .18s ease-in-out infinite alternate;transition:transform .25s ease,opacity .25s ease}
+@keyframes flick{from{scale:1 1}to{scale:1.1 .88}}
+.candle .wick{width:3px;height:8px;background:#6d4356;border-radius:2px;margin-top:-2px}
+.candle .stick{width:14px;height:34px;border-radius:4px;background:repeating-linear-gradient(45deg,#ff8fb5 0 6px,#fff 6px 12px);box-shadow:inset 0 0 0 1px rgba(190,80,120,.25)}
+.candle .smoke{position:absolute;top:2px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle,rgba(175,175,190,.75),transparent 70%);opacity:0;pointer-events:none}
+.candle.out .flame{animation:none;transform:rotate(-45deg) scale(0);opacity:0}
+.candle.out .smoke{animation:smokeUp 1.3s ease-out forwards}
+@keyframes smokeUp{0%{opacity:0;transform:translateY(4px) scale(.6)}25%{opacity:.9}100%{opacity:0;transform:translateY(-48px) translateX(8px) scale(2.1)}}
+.layer{position:relative;margin:0 auto;border-radius:14px;box-shadow:inset 0 -8px 0 rgba(190,80,120,.12)}
+.layer::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;background:#fffdf7;border-radius:14px 14px 50% 50%/14px 14px 10px 10px;opacity:.92}
+.l3{width:56%;height:50px;background:linear-gradient(180deg,#ffe3ee,#ffb3c9);z-index:1}
+.l2{width:78%;height:58px;background:linear-gradient(180deg,#ffd0e0,#ff9ebb);margin-top:-4px}
+.l1{width:100%;height:66px;background:linear-gradient(180deg,#ffb3c9,#ff8fb5);margin-top:-4px}
+.plate{width:112%;margin:6px auto 0 -6%;height:16px;background:radial-gradient(ellipse at center,#e8f6ff,#bcd9ee);border-radius:50%;box-shadow:0 8px 16px rgba(120,60,85,.25)}
+.wish{font-family:"Caveat",cursive;font-size:2.6rem;color:var(--pink);margin-top:22px;opacity:0;transform:translateY(10px) scale(.94);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.3,1)}
+.wish.show{opacity:1;transform:none}
+
 footer{margin-top:60px;font-family:"Gaegu",cursive;color:var(--ink2)}
 #previewBadge{display:none;background:#6d4356;color:#fff;font-family:"Gaegu",cursive;padding:8px 14px;text-align:center;position:relative;z-index:5}
 body.preview #previewBadge{display:block}
@@ -204,6 +241,8 @@ body.preview #previewBadge{display:block}
   body.locked #floating{opacity:.35}
   .gallery{grid-template-columns:repeat(2,1fr)}
   .gallery img{height:170px}
+  .reason-card{width:134px;height:134px}
+  .rc-back{font-size:.86rem}
   .envelope{height:215px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
@@ -288,6 +327,28 @@ body.preview #previewBadge{display:block}
 
   <h2 class="section-title">my favorite photos of you ✿</h2>
   <section class="gallery reveal" id="gallery" aria-label="More photos of Zia"></section>
+
+  <h2 class="section-title">19 reasons I love you ♥</h2>
+  <div class="reasons reveal" id="reasons" aria-label="19 reasons"></div>
+
+  <h2 class="section-title">one last thing… make a wish ✿</h2>
+  <div class="cake-stage reveal">
+    <div class="cake-hint">tap each candle to blow it out ♡</div>
+    <div class="cake" id="cake" role="group" aria-label="Birthday cake">
+      <div class="candles">
+        <button class="candle" aria-label="Blow out candle 1"><span class="smoke"></span><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>
+        <button class="candle" aria-label="Blow out candle 2"><span class="smoke"></span><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>
+        <button class="candle" aria-label="Blow out candle 3"><span class="smoke"></span><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>
+        <button class="candle" aria-label="Blow out candle 4"><span class="smoke"></span><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>
+        <button class="candle" aria-label="Blow out candle 5"><span class="smoke"></span><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>
+      </div>
+      <div class="layer l3"></div>
+      <div class="layer l2"></div>
+      <div class="layer l1"></div>
+      <div class="plate"></div>
+    </div>
+    <div class="wish" id="wish" aria-live="polite">make a wish, Zia ♡</div>
+  </div>
 
   <footer>♥ ✿ ♥<br>made with ♥ for Zia's 19th — January 2<br>♥ ✿ ♥</footer>
 </main>
@@ -446,6 +507,62 @@ function frame(){
   if(parts.length) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
 }
 document.getElementById("confettiBtn").onclick=()=>burstConfetti(160);
+
+/* ================= 19 REASONS FLIP CARDS ================= */
+const REASONS19=[
+  "GANDA TAWAAA MUU",
+  "NAGAGAWA MONG MOGONDO ARAW KOOO",
+  "GONDOO EYESS MUU HEHEHE",
+  "KASII NANINIWALA KA SAKINN",
+  "UNG RANDOM LAMBING MUU HEHEHE",
+  "KASII KAHIT SIMPLENG BAGAY LANGGG NA EEXCITE KAA",
+  "PAG BADMOOD AKUU NAGAGAWA MONGG OWKIEE LAHAT",
+  "PAG ANTOK KAPAAA KYOT KYOTT MU BAWBIII",
+  "KASII LAGII MOKO SASAMA EATTT",
+  "KAPAG AASAR MOKOO HEHEHEHE",
+  "UNG MGA GOODMORNINGGG MUUU SAKINNN",
+  "NAALALA MO UNG MGA SMOL THINGS TUNGKOL SAKIN",
+  "KAPAG SERYOS KA HAHAHAHA",
+  "HEHEHEHE KASII KINEKEEP MO MGA PICTURE NATIN",
+  "KASI IKAWW PEACE ATT MINSAN GULOO KOOO",
+  "KASII IKAW YANN BAWBIII",
+  "KASII DI MOKO IIWAN PAG NEED KITA",
+  "KASI ALAM MOPO AGAD PAG WALA AKO SA MOOD",
+  "PAG MAY PROBLEM AKUU PINAPAGAAAN MOPOO"
+];
+const reasonsBox=document.getElementById("reasons");
+REASONS19.forEach((text,i)=>{
+  const b=document.createElement("button");
+  b.className="reason-card";
+  b.setAttribute("aria-label","Reason "+(i+1)+". Tap to reveal.");
+  b.innerHTML='<span class="rc-inner"><span class="rc-face rc-front"><span class="num">'+(i+1)+'</span><span>♥</span></span><span class="rc-face rc-back"></span></span>';
+  b.querySelector(".rc-back").textContent=text;
+  b.onclick=()=>b.classList.toggle("flipped");
+  reasonsBox.appendChild(b);
+});
+
+/* ================= BLOW-OUT CAKE ================= */
+const candleBtns=[...document.querySelectorAll(".candle")];
+const wishEl=document.getElementById("wish");
+let candlesOut=0;
+candleBtns.forEach(c=>{
+  c.onclick=e=>{
+    e.stopPropagation();
+    if(c.classList.contains("out")) return;
+    c.classList.add("out");
+    candlesOut++;
+    if(candlesOut===candleBtns.length){
+      wishEl.classList.add("show");
+      burstConfetti(90);
+    }
+  };
+});
+document.getElementById("cake").addEventListener("click",()=>{
+  if(candlesOut!==candleBtns.length) return;
+  candleBtns.forEach(c=>c.classList.remove("out"));
+  candlesOut=0;
+  wishEl.classList.remove("show");
+});
 
 /* ================= HAPPY BIRTHDAY — pretty arrangement (WebAudio, no file) =================
    Melody + soft chord pads + bass + sparkle arpeggio, gentle echo for warmth.
