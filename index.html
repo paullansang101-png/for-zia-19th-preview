@@ -654,7 +654,6 @@ const trailCv=document.getElementById("trail"), tctx=trailCv.getContext("2d");
 function sizeTrail(){ trailCv.width=innerWidth; trailCv.height=innerHeight; } sizeTrail(); addEventListener("resize",sizeTrail);
 const trailParts=[];
 let trailRunning=false;
-const trailReduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function trailFrame(){
   tctx.clearRect(0,0,trailCv.width,trailCv.height);
   const zones=[];
@@ -681,7 +680,7 @@ addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") trailDown=true; 
 addEventListener("pointerup",()=>{ trailDown=false; });
 addEventListener("pointercancel",()=>{ trailDown=false; });
 addEventListener("pointermove",e=>{
-  if(trailReduced || document.body.classList.contains("locked")) return;
+  if(document.body.classList.contains("locked")) return;
   if(e.pointerType==="touch" && !trailDown) return;
   const now=performance.now();
   const dx=e.clientX-lastTrail.x, dy=e.clientY-lastTrail.y;
