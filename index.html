@@ -222,6 +222,25 @@ body.unlocked #lockGate .card{transform:rotate(-1deg) translateY(-24px) scale(.9
 .wish{font-family:"Caveat",cursive;font-size:2.6rem;color:var(--pink);margin-top:22px;opacity:0;transform:translateY(10px) scale(.94);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.3,1)}
 .wish.show{opacity:1;transform:none}
 
+/* love coupons */
+.coupons-hint{font-family:"Gaegu",cursive;color:var(--ink2);font-size:1.05rem;margin-top:8px}
+.coupons{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:960px;margin:28px auto 0}
+.coupon{position:relative;display:flex;width:min(320px,94vw);height:128px;background:var(--paper);border:2px solid #ffe1ec;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);font-family:inherit;text-align:left;padding:0}
+.coupon:hover{transform:rotate(-.6deg) scale(1.02)}
+.coupon{transition:transform .2s ease}
+.cp-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 16px;gap:4px;min-width:0}
+.cp-title{font-family:"Caveat",cursive;font-size:1.9rem;color:var(--pink);line-height:1.05}
+.cp-terms{font-family:"Gaegu",cursive;color:var(--ink2);font-size:.95rem}
+.cp-punches{display:flex;gap:6px;margin-top:2px;min-height:14px}
+.punch{width:14px;height:14px;border-radius:50%;border:2px solid var(--pink2);display:inline-block;transition:background .3s ease}
+.punch.used{background:var(--pink);border-color:var(--pink)}
+.cp-stub{width:64px;flex:none;border-left:2px dashed var(--pink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#fff0f5,#ffe1ec);color:var(--pink);font-size:1.2rem}
+.coupon:nth-child(4n+2) .cp-stub{background:linear-gradient(180deg,#eafff5,#c9f5e0)}
+.coupon:nth-child(4n+3) .cp-stub{background:linear-gradient(180deg,#f4f0ff,#e2d9ff)}
+.coupon:nth-child(4n) .cp-stub{background:linear-gradient(180deg,#fff6e8,#ffe8c7)}
+.cp-stamp{position:absolute;top:50%;left:44%;transform:translate(-50%,-50%) rotate(-12deg) scale(1.7);border:3px solid var(--pink);color:var(--pink);border-radius:10px;padding:2px 12px;font-family:"Gaegu",cursive;font-weight:700;font-size:1.3rem;letter-spacing:.08em;background:rgba(255,255,255,.85);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.3,1)}
+.coupon.claimed .cp-stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+
 footer{margin-top:60px;font-family:"Gaegu",cursive;color:var(--ink2)}
 #previewBadge{display:none;background:#6d4356;color:#fff;font-family:"Gaegu",cursive;padding:8px 14px;text-align:center;position:relative;z-index:5}
 body.preview #previewBadge{display:block}
@@ -243,6 +262,8 @@ body.preview #previewBadge{display:block}
   .gallery img{height:170px}
   .reason-card{width:134px;height:134px}
   .rc-back{font-size:.86rem}
+  .coupon{height:118px}
+  .cp-title{font-size:1.65rem}
   .envelope{height:215px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
@@ -330,6 +351,10 @@ body.preview #previewBadge{display:block}
 
   <h2 class="section-title">19 reasons I love you ♥</h2>
   <div class="reasons reveal" id="reasons" aria-label="19 reasons"></div>
+
+  <h2 class="section-title">love coupons for you ✿</h2>
+  <div class="coupons-hint">tap a coupon to claim it ♡</div>
+  <div class="coupons reveal" id="coupons" aria-label="Love coupons"></div>
 
   <h2 class="section-title">one last thing… make a wish ✿</h2>
   <div class="cake-stage reveal">
@@ -562,6 +587,43 @@ document.getElementById("cake").addEventListener("click",()=>{
   candleBtns.forEach(c=>c.classList.remove("out"));
   candlesOut=0;
   wishEl.classList.remove("show");
+});
+
+/* ================= LOVE COUPONS ================= */
+const COUPONS=[
+  {t:"FREE BAMBAM",max:1},
+  {t:"FREE LIBRE",max:1},
+  {t:"FREE REQUEST x2",max:2},
+  {t:"FREE TICKLE",max:1},
+  {t:"FREE KUROT",max:1},
+  {t:"FREE KAGAT",max:1},
+  {t:"FREE TIKTOK DANCE",max:1}
+];
+const CP_KEY="zia-coupons-v1";
+let cpState={};
+try{ cpState=JSON.parse(localStorage.getItem(CP_KEY)||"{}"); }catch(e){ cpState={}; }
+function cpSave(){ try{ localStorage.setItem(CP_KEY,JSON.stringify(cpState)); }catch(e){} }
+const couponsBox=document.getElementById("coupons");
+COUPONS.forEach((cp,i)=>{
+  const b=document.createElement("button");
+  b.className="coupon";
+  let punches="";
+  for(let k=0;k<cp.max;k++) punches+='<span class="punch"></span>';
+  b.innerHTML='<span class="cp-main"><span class="cp-title"></span><span class="cp-terms">valid forever • redeem anytime</span><span class="cp-punches">'+punches+'</span></span><span class="cp-stub"><span>✂</span><span>♥</span></span><span class="cp-stamp">CLAIMED ♡</span>';
+  b.querySelector(".cp-title").textContent=cp.t;
+  const render=()=>{
+    const used=cpState[i]||0;
+    b.classList.toggle("claimed",used>=cp.max);
+    b.querySelectorAll(".punch").forEach((p,k)=>p.classList.toggle("used",k<used));
+    b.setAttribute("aria-label",cp.t+(used>=cp.max?" — claimed. Tap to undo.":" — tap to claim."));
+  };
+  render();
+  b.onclick=()=>{
+    const used=cpState[i]||0;
+    cpState[i]=(used+1)%(cp.max+1);
+    cpSave(); render();
+  };
+  couponsBox.appendChild(b);
 });
 
 /* ================= HAPPY BIRTHDAY — pretty arrangement (WebAudio, no file) =================
