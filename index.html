@@ -61,6 +61,7 @@ body.unlocked #floating{opacity:.14} /* ghost bg once open: full-strength floate
 body.unlocked .polaroid{pointer-events:none}
 body.locked #main{visibility:hidden}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:1} /* behind #main (z2): pieces slip behind the envelope/card instead of raining through it */
+#trail{position:fixed;inset:0;pointer-events:none;z-index:1}
 
 /* ---------- floating polaroid photos ---------- */
 #floating{position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity 1.2s ease}
@@ -241,6 +242,19 @@ body.unlocked #lockGate .card{transform:rotate(-1deg) translateY(-24px) scale(.9
 .cp-stamp{position:absolute;top:50%;left:44%;transform:translate(-50%,-50%) rotate(-12deg) scale(1.7);border:3px solid var(--pink);color:var(--pink);border-radius:10px;padding:2px 12px;font-family:"Gaegu",cursive;font-weight:700;font-size:1.3rem;letter-spacing:.08em;background:rgba(255,255,255,.85);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.3,1)}
 .coupon.claimed .cp-stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
 
+/* hold-heart love meter */
+.love-stage{margin-top:48px}
+.love-hint{font-family:"Gaegu",cursive;color:var(--ink2);font-size:1.1rem;margin-top:6px}
+.love-heart{margin-top:6px;background:none;border:0;cursor:pointer;padding:10px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.love-heart .heart-glyph{display:inline-block;font-size:6.5rem;color:var(--pink);text-shadow:0 6px 18px rgba(255,107,157,.45);transform-origin:center}
+.love-heart.holding .heart-glyph{animation:heartBeat .45s ease-in-out infinite alternate}
+@keyframes heartBeat{from{filter:brightness(1)}to{filter:brightness(1.18)}}
+.meter{position:relative;width:min(380px,86vw);height:28px;margin:14px auto 0;background:#fff;border:2px solid #ffe1ec;border-radius:999px;overflow:hidden;box-shadow:var(--shadow)}
+.meter-fill{height:100%;width:0%;background:linear-gradient(90deg,#ffb3c9,#ff6b9d,#ff4d88)}
+.meter-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Gaegu",cursive;font-weight:700;color:#b03a63;font-size:1rem}
+.love-max{font-family:"Caveat",cursive;font-size:2.6rem;color:var(--pink);margin-top:12px;opacity:0;transform:scale(.8);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.3,1)}
+.love-max.show{opacity:1;transform:scale(1)}
+
 footer{margin-top:60px;font-family:"Gaegu",cursive;color:var(--ink2)}
 #previewBadge{display:none;background:#6d4356;color:#fff;font-family:"Gaegu",cursive;padding:8px 14px;text-align:center;position:relative;z-index:5}
 body.preview #previewBadge{display:block}
@@ -271,6 +285,7 @@ body.preview #previewBadge{display:block}
 </head>
 <body class="locked">
 <canvas id="confetti"></canvas>
+<canvas id="trail" aria-hidden="true"></canvas>
 <div id="previewBadge">PREVIEW MODE — you're seeing the unlocked page early. Remove <b>?preview=1</b> from the link before sending it to Zia.</div>
 
 <!-- Floating photos (blurred while locked) -->
@@ -373,6 +388,14 @@ body.preview #previewBadge{display:block}
       <div class="plate"></div>
     </div>
     <div class="wish" id="wish" aria-live="polite">make a wish, Zia ♡</div>
+  </div>
+
+  <h2 class="section-title">how much do I love you? ♥</h2>
+  <div class="love-stage reveal">
+    <div class="love-hint">press and hold the heart ♡</div>
+    <button class="love-heart" id="loveHeart" aria-label="Press and hold to fill the love meter"><span class="heart-glyph">♥</span></button>
+    <div class="meter"><div class="meter-fill" id="meterFill"></div><span class="meter-pct" id="meterPct">0%</span></div>
+    <div class="love-max" id="loveMax" aria-live="polite">MAXIMUM LOVE ♡</div>
   </div>
 
   <footer>♥ ✿ ♥<br>made with ♥ for Zia's 19th — January 2<br>♥ ✿ ♥</footer>
@@ -625,6 +648,101 @@ COUPONS.forEach((cp,i)=>{
   };
   couponsBox.appendChild(b);
 });
+
+/* ================= SPARKLE CURSOR TRAIL ================= */
+const trailCv=document.getElementById("trail"), tctx=trailCv.getContext("2d");
+function sizeTrail(){ trailCv.width=innerWidth; trailCv.height=innerHeight; } sizeTrail(); addEventListener("resize",sizeTrail);
+const trailParts=[];
+let trailRunning=false;
+const trailReduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function trailFrame(){
+  tctx.clearRect(0,0,trailCv.width,trailCv.height);
+  const zones=[];
+  const envEl2=document.querySelector(".envelope");
+  if(envEl2) zones.push(envEl2.getBoundingClientRect());
+  const lcEl2=document.getElementById("letterCard");
+  if(lcEl2 && lcEl2.classList.contains("show")) zones.push(lcEl2.getBoundingClientRect());
+  for(let i=trailParts.length-1;i>=0;i--){
+    const p=trailParts[i];
+    p.age++; p.x+=p.vx+Math.sin(p.age*.08+p.phase)*.5; p.y+=p.vy; p.r+=p.vr; p.life-=1/48;
+    if(p.life<=0){ trailParts.splice(i,1); continue; }
+    if(zones.some(r=>p.x>r.left-4 && p.x<r.right+4 && p.y>r.top-4 && p.y<r.bottom+4)) continue;
+    tctx.save(); tctx.translate(p.x,p.y); tctx.rotate(p.r);
+    tctx.globalAlpha=Math.max(0,p.life*.95); tctx.fillStyle=p.c; tctx.font=p.s+"px serif";
+    tctx.fillText(p.ch,-p.s/2,p.s*.35); tctx.restore();
+  }
+  if(trailParts.length) requestAnimationFrame(trailFrame);
+  else { trailRunning=false; tctx.clearRect(0,0,trailCv.width,trailCv.height); }
+}
+function kickTrail(){ if(!trailRunning){ trailRunning=true; requestAnimationFrame(trailFrame); } }
+let lastTrail={x:-999,y:-999,t:0};
+let trailDown=false;
+addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") trailDown=true; });
+addEventListener("pointerup",()=>{ trailDown=false; });
+addEventListener("pointercancel",()=>{ trailDown=false; });
+addEventListener("pointermove",e=>{
+  if(trailReduced || document.body.classList.contains("locked")) return;
+  if(e.pointerType==="touch" && !trailDown) return;
+  const now=performance.now();
+  const dx=e.clientX-lastTrail.x, dy=e.clientY-lastTrail.y;
+  if(Math.hypot(dx,dy)<16 && now-lastTrail.t<50) return;
+  lastTrail={x:e.clientX,y:e.clientY,t:now};
+  trailParts.push({
+    x:e.clientX+(Math.random()-.5)*10, y:e.clientY+(Math.random()-.5)*10,
+    vx:(Math.random()-.5)*.6, vy:-.5-Math.random()*.5,
+    s:9+Math.random()*9, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.05,
+    c:COLORS[trailParts.length%COLORS.length], ch:Math.random()<.6?"♥":"✦",
+    life:1, age:0, phase:Math.random()*6.28
+  });
+  if(trailParts.length>70) trailParts.splice(0,trailParts.length-70);
+  kickTrail();
+},{passive:true});
+
+/* ================= HOLD-HEART LOVE METER ================= */
+const loveBtn=document.getElementById("loveHeart");
+const loveGlyph=loveBtn.querySelector(".heart-glyph");
+const meterFill=document.getElementById("meterFill");
+const meterPct=document.getElementById("meterPct");
+const loveMax=document.getElementById("loveMax");
+let loveFill=0, loveHolding=false, loveRaf=null, loveLast=0, loveMaxed=false;
+try{ loveMaxed=localStorage.getItem("zia-love-max")==="1"; }catch(e){}
+if(loveMaxed){ loveFill=100; loveMax.classList.add("show"); }
+function renderLove(){
+  meterFill.style.width=loveFill+"%";
+  meterPct.textContent=Math.round(loveFill)+"%";
+  const s=1+(loveFill/100)*.35;
+  const shake=loveFill>85?Math.sin(performance.now()/45)*2.5:0;
+  loveGlyph.style.transform="scale("+s+") rotate("+shake+"deg)";
+}
+renderLove();
+function loveTick(now){
+  const dt=Math.min(now-loveLast,50); loveLast=now;
+  if(loveHolding) loveFill=Math.min(100,loveFill+dt*(100/2500));
+  else if(!loveMaxed) loveFill=Math.max(0,loveFill-dt*(100/3500));
+  if(loveFill>=100 && !loveMaxed){
+    loveMaxed=true;
+    try{ localStorage.setItem("zia-love-max","1"); }catch(e){}
+    loveMax.classList.add("show");
+    burstConfetti(80);
+    if(navigator.vibrate) navigator.vibrate(60);
+  }
+  renderLove();
+  if(loveHolding || loveFill>0) loveRaf=requestAnimationFrame(loveTick);
+  else loveRaf=null;
+}
+function loveStart(e){
+  if(e) e.preventDefault();
+  if(loveHolding) return;
+  loveHolding=true; loveBtn.classList.add("holding");
+  loveLast=performance.now();
+  if(!loveRaf) loveRaf=requestAnimationFrame(loveTick);
+}
+function loveStop(){ loveHolding=false; loveBtn.classList.remove("holding"); }
+loveBtn.addEventListener("pointerdown",loveStart);
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>loveBtn.addEventListener(ev,loveStop));
+loveBtn.addEventListener("contextmenu",e=>e.preventDefault());
+loveBtn.addEventListener("keydown",e=>{ if((e.code==="Space"||e.code==="Enter") && !e.repeat) loveStart(e); });
+loveBtn.addEventListener("keyup",e=>{ if(e.code==="Space"||e.code==="Enter") loveStop(); });
 
 /* ================= HAPPY BIRTHDAY — pretty arrangement (WebAudio, no file) =================
    Melody + soft chord pads + bass + sparkle arpeggio, gentle echo for warmth.
